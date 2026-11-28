@@ -34,3 +34,8 @@ down during business hours, and moves through a defined state machine
   data (e.g. a business-hours config/entity), not a fixed constant in code.
 - The SLA timer counts only during the configured business hours — time 
   outside that window doesn't count toward the deadline.
+## Contexto en el vault
+- Nota del proyecto: C:\Users\nesto\Claude\Vault-Nestor\01-Proyectos\cmms-api.md
+- Si la sesión tiene acceso al vault, lee esa nota antes de empezar.
+- Al terminar, actualiza en esa nota: Estado actual, Decisiones y Pendientes.
+- No escribas en ninguna otra carpeta del vault.
