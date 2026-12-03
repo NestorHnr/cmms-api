@@ -15,3 +15,6 @@ buildNumber.properties
 .project
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
+
+# Contexto local de Claude (rutas de esta máquina)
+CLAUDE.local.md
