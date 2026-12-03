@@ -26,3 +26,45 @@ existe un "equipo genérico": siempre es de un tipo concreto.
 - El intervalo hoy es un valor fijo por tipo. Evolucionará a un **dato
   configurable** (por equipo o por tipo) sin cambiar la **firma** del método,
   gracias al **encapsulamiento**.
+
+## ADR-003: Repositorio genérico en memoria (CP3)
+**Fecha:** 2026-12-02
+
+**Contexto:** El servicio y el controller necesitan guardar y buscar equipos
+antes de tener base de datos. Más adelante habrá otros modelos (OrdenDeTrabajo)
+con las mismas operaciones, y en el Nivel 6 la persistencia pasará a SQL Server
+con JPA.
+
+**Decisión:**
+- `BaseRepository<T, ID>` es una **interfaz genérica**: define el **contrato**
+  (save, findById, findAll, deleteById) una sola vez y cada modelo llena los
+  **parámetros de tipo**. Es Java puro, sin anotaciones de Spring.
+- `EquipoRepositorioEnMemoria` **implementa** el contrato con
+  `<Equipo, String>`: el `ID` es `String` porque `codigo` identifica al equipo.
+- Almacén: `HashMap<String, Equipo>`. [Completa: ¿importa el orden de findAll()?
+  Si no importa, HashMap; si quieres orden de inserción, LinkedHashMap.]
+- Nombres en inglés, iguales a `JpaRepository`, para que el cambio al Nivel 6
+  sea directo.
+- `findById` devuelve `Optional`: obliga a quien llama a manejar el caso
+  "no existe" en lugar de recibir `null`.
+- `save(null)` lanza `IllegalArgumentException`: es una validación **técnica**
+  del repositorio (sin entidad no hay llave), igual que `JpaRepository`.
+- `save` **crea o reemplaza** si el código ya existe (mismo comportamiento que
+  `JpaRepository`). `findAll` devuelve una **copia** de la lista para que nadie
+  modifique el `Map` desde afuera.
+
+**Alternativas descartadas:**
+- Validar duplicados en el repositorio: es una **regla de negocio** y además
+  impediría actualizar un equipo con `save`. Va en `EquipoService` (Nivel 5),
+  que sabe si se está creando o actualizando.
+- Extender `Repository` de Spring Data / `@NoRepositoryBean`: ataría el
+  contrato a Spring antes de tiempo; eso corresponde al Nivel 6.
+- Devolver `null` en `findById`: el error aparece lejos de la causa (NPE).
+
+**Consecuencias:**
+- Los datos viven en RAM: se pierden al cerrar la aplicación (aceptable hasta
+  el Nivel 6).
+- Para pasar a SQL Server solo cambia la implementación; quien depende del
+  contrato no se toca (**programar contra interfaces**).
+- La excepción de duplicado se crea en el Nivel 4 y se lanza desde el servicio
+  en el Nivel 5 (→ 409 Conflict en el Nivel 6).
