@@ -41,8 +41,9 @@ con JPA.
   **parámetros de tipo**. Es Java puro, sin anotaciones de Spring.
 - `EquipoRepositorioEnMemoria` **implementa** el contrato con
   `<Equipo, String>`: el `ID` es `String` porque `codigo` identifica al equipo.
-- Almacén: `HashMap<String, Equipo>`. [Completa: ¿importa el orden de findAll()?
-  Si no importa, HashMap; si quieres orden de inserción, LinkedHashMap.]
+- Almacén: `HashMap<String, Equipo>`. Por ahora el orden de `findAll()` no
+  importa; si más adelante se necesita orden de inserción, se cambia a
+  `LinkedHashMap` sin tocar el contrato.
 - Nombres en inglés, iguales a `JpaRepository`, para que el cambio al Nivel 6
   sea directo.
 - `findById` devuelve `Optional`: obliga a quien llama a manejar el caso
@@ -52,6 +53,13 @@ con JPA.
 - `save` **crea o reemplaza** si el código ya existe (mismo comportamiento que
   `JpaRepository`). `findAll` devuelve una **copia** de la lista para que nadie
   modifique el `Map` desde afuera.
+
+**Respuestas del nivel (CP3):**
+1. ¿Abstracta o interfaz? Interfaz: es un contrato sin estado compartido.
+2. ¿Tipo del `ID`? `String`, porque `codigo` identifica al equipo.
+3. ¿`HashMap` o `LinkedHashMap`? `HashMap`: por ahora el orden de `findAll()` no importa.
+4. ¿Si `findById` no encuentra? `Optional.empty()`, ni `null` ni excepción.
+5. ¿`save` con código repetido? Reemplaza; el rechazo de duplicados va en `EquipoService`.
 
 **Alternativas descartadas:**
 - Validar duplicados en el repositorio: es una **regla de negocio** y además
